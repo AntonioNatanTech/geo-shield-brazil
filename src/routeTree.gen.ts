@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlertasRouteImport } from './routes/alertas'
+import { Route as ArquiteturaRouteImport } from './routes/arquitetura'
+import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as HistoricoRouteImport } from './routes/historico'
+import { Route as MapeamentoRouteImport } from './routes/mapeamento'
+import { Route as MidiaRouteImport } from './routes/midia'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
+import { Route as SimulacaoRouteImport } from './routes/simulacao'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlertasRoute = AlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArquiteturaRoute = ArquiteturaRouteImport.update({
+  id: '/arquitetura',
+  path: '/arquitetura',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoricoRoute = HistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapeamentoRoute = MapeamentoRouteImport.update({
+  id: '/mapeamento',
+  path: '/mapeamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MidiaRoute = MidiaRouteImport.update({
+  id: '/midia',
+  path: '/midia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SimulacaoRoute = SimulacaoRouteImport.update({
+  id: '/simulacao',
+  path: '/simulacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
+  '/arquitetura': typeof ArquiteturaRoute
+  '/contato': typeof ContatoRoute
+  '/historico': typeof HistoricoRoute
+  '/mapeamento': typeof MapeamentoRoute
+  '/midia': typeof MidiaRoute
+  '/quem-somos': typeof QuemSomosRoute
+  '/simulacao': typeof SimulacaoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
+  '/arquitetura': typeof ArquiteturaRoute
+  '/contato': typeof ContatoRoute
+  '/historico': typeof HistoricoRoute
+  '/mapeamento': typeof MapeamentoRoute
+  '/midia': typeof MidiaRoute
+  '/quem-somos': typeof QuemSomosRoute
+  '/simulacao': typeof SimulacaoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
+  '/arquitetura': typeof ArquiteturaRoute
+  '/contato': typeof ContatoRoute
+  '/historico': typeof HistoricoRoute
+  '/mapeamento': typeof MapeamentoRoute
+  '/midia': typeof MidiaRoute
+  '/quem-somos': typeof QuemSomosRoute
+  '/simulacao': typeof SimulacaoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/alertas'
+    | '/arquitetura'
+    | '/contato'
+    | '/historico'
+    | '/mapeamento'
+    | '/midia'
+    | '/quem-somos'
+    | '/simulacao'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/alertas'
+    | '/arquitetura'
+    | '/contato'
+    | '/historico'
+    | '/mapeamento'
+    | '/midia'
+    | '/quem-somos'
+    | '/simulacao'
+  id:
+    | '__root__'
+    | '/'
+    | '/alertas'
+    | '/arquitetura'
+    | '/contato'
+    | '/historico'
+    | '/mapeamento'
+    | '/midia'
+    | '/quem-somos'
+    | '/simulacao'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlertasRoute: typeof AlertasRoute
+  ArquiteturaRoute: typeof ArquiteturaRoute
+  ContatoRoute: typeof ContatoRoute
+  HistoricoRoute: typeof HistoricoRoute
+  MapeamentoRoute: typeof MapeamentoRoute
+  MidiaRoute: typeof MidiaRoute
+  QuemSomosRoute: typeof QuemSomosRoute
+  SimulacaoRoute: typeof SimulacaoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alertas': {
+      id: '/alertas'
+      path: '/alertas'
+      fullPath: '/alertas'
+      preLoaderRoute: typeof AlertasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arquitetura': {
+      id: '/arquitetura'
+      path: '/arquitetura'
+      fullPath: '/arquitetura'
+      preLoaderRoute: typeof ArquiteturaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/historico': {
+      id: '/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof HistoricoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mapeamento': {
+      id: '/mapeamento'
+      path: '/mapeamento'
+      fullPath: '/mapeamento'
+      preLoaderRoute: typeof MapeamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/midia': {
+      id: '/midia'
+      path: '/midia'
+      fullPath: '/midia'
+      preLoaderRoute: typeof MidiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/simulacao': {
+      id: '/simulacao'
+      path: '/simulacao'
+      fullPath: '/simulacao'
+      preLoaderRoute: typeof SimulacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlertasRoute: AlertasRoute,
+  ArquiteturaRoute: ArquiteturaRoute,
+  ContatoRoute: ContatoRoute,
+  HistoricoRoute: HistoricoRoute,
+  MapeamentoRoute: MapeamentoRoute,
+  MidiaRoute: MidiaRoute,
+  QuemSomosRoute: QuemSomosRoute,
+  SimulacaoRoute: SimulacaoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
