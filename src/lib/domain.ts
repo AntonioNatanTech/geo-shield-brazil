@@ -5,6 +5,7 @@
 export type TipoRisco = "DESLIZAMENTO" | "ENCHENTE";
 export type Severidade = "BAIXO" | "MEDIO" | "ALTO";
 export type TipoSensor = "PLUVIOMETRO" | "REGUA_FLUVIOMETRICA" | "ACELEROMETRO";
+export type TipoDesastre = TipoRisco | "ENCHENTE_DESLIZAMENTO" | "ROMPIMENTO_BARRAGEM";
 export type NivelAlerta = "ATENCAO" | "ALERTA" | "EMERGENCIA" | "EVACUACAO";
 
 export interface AreaRisco {
@@ -37,13 +38,14 @@ export interface Desastre {
   data: string; // ISO yyyy-mm
   localidade: string;
   uf: string;
-  tipo: TipoRisco | "ENCHENTE_DESLIZAMENTO";
+  tipo: TipoDesastre;
   tipoDescricao: string;
   mortos: number;
   desalojados: number | null;
   danos: string;
   volumePluviometrico: string;
-  custoReconstrucao: number; // BRL
+  /** BRL; null when no consolidated public estimate exists */
+  custoReconstrucao: number | null;
 }
 
 export interface Alerta {

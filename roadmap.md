@@ -8,3 +8,7 @@
 - [ ] Alerts center with live telemetry
 - [ ] API client ready for Spring Boot REST/SSE
 - [ ] Tests for business rules
+- [ ] Add more historic events to Histórico (Brumadinho, Mariana, Recife 2022, etc.) — new type: rompimento de barragem
+- [ ] Brief 2: 3D sim — per-building risk colors (green/yellow/red), streets, bridges, trees, cars, click popover (code name, soil status, risk, max rain, evacuation route), auto landslide at critical saturation, river level slider
+- [ ] Brief 2: green = #10B981, white page bg with #F8FAFC cards
+- [ ] Brief 2: Arquitetura — data model AreaRisco, Sensor, LeituraSensor, AlertaDefesaCivil, HistoricoDesastre

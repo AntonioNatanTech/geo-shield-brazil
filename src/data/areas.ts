@@ -41,7 +41,7 @@ const SEEDS: Seed[] = [
 ];
 
 export const AREAS_RISCO: AreaRisco[] = SEEDS.map(([id, nome, mun, tipo, severidade, lat, lng, r, pop], i) => {
-  const [municipio, uf] = mun.split("/");
+  const [municipio = mun, uf = ""] = mun.split("/");
   return {
     id,
     nome,

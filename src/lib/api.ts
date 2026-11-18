@@ -82,6 +82,7 @@ export function assinarAlertas(onAlerta: (a: Alerta) => void): () => void {
   }
   const id = window.setInterval(() => {
     const base = ALERTAS[Math.floor(Math.random() * ALERTAS.length)];
+    if (!base) return;
     const delta = (Math.random() - 0.4) * (base.unidade === "m" ? 0.4 : 4);
     onAlerta({ ...base, leitura: Math.max(0, Math.round((base.leitura + delta) * 10) / 10), minutosAtras: 0 });
   }, 3500);

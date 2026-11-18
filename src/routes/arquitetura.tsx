@@ -107,8 +107,8 @@ const CAMADAS = [
 ];
 
 function Arquitetura() {
-  const [sgbd, setSgbd] = useState(SGBDS[1].id);
-  const atual = SGBDS.find((s) => s.id === sgbd)!;
+  const [sgbd, setSgbd] = useState("postgres");
+  const atual = SGBDS.find((s) => s.id === sgbd) ?? SGBDS[1]!;
 
   return (
     <>

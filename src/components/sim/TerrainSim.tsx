@@ -1,15 +1,25 @@
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Droplets, Mountain, RotateCcw, Waves } from "lucide-react";
+import { Building2, Droplets, Home, MapPinned, Mountain, RotateCcw, Waves, X } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TerrainScene } from "./TerrainScene";
 import { gerarCasas } from "@/sim/terrain";
-import { contarAtingidas, criarEstado, leituraRegua, nivelAlertaSim, SIM, type SimState } from "@/sim/state";
+import {
+  contarAtingidas,
+  criarEstado,
+  iniciarDeslizamento,
+  leituraRegua,
+  nivelAlertaSim,
+  SIM,
+  type SimState,
+} from "@/sim/state";
+import { avaliarCasa, contarStatus, STATUS_LABEL, type StatusRisco } from "@/sim/risco";
 import { NIVEL_LABEL } from "@/lib/rules";
 import type { NivelAlerta } from "@/lib/domain";
+import { cn } from "@/lib/utils";
 
 const TOM_ALERTA: Record<NivelAlerta, "tech" | "warning" | "danger" | "solidDanger"> = {
   ATENCAO: "tech",
@@ -17,21 +27,42 @@ const TOM_ALERTA: Record<NivelAlerta, "tech" | "warning" | "danger" | "solidDang
   EMERGENCIA: "danger",
   EVACUACAO: "solidDanger",
 };
+const TOM_STATUS: Record<StatusRisco, "safe" | "warning" | "danger"> = {
+  VERDE: "safe",
+  AMARELO: "warning",
+  VERMELHO: "danger",
+};
+const DOT_STATUS: Record<StatusRisco, string> = { VERDE: "bg-safe", AMARELO: "bg-warning", VERMELHO: "bg-danger" };
 
 export default function TerrainSim() {
   const sim = useRef<SimState>(criarEstado());
   const casas = useMemo(() => gerarCasas(), []);
   const [ready, setReady] = useState(false);
   const [chuva, setChuva] = useState(sim.current.chuva);
-  const [saturado, setSaturado] = useState(false);
-  const [cheia, setCheia] = useState(false);
-  const [hud, setHud] = useState({ sat: 0, regua: 2, alagadas: 0, soterradas: 0, desl: 0 });
+  const [rio, setRio] = useState(0);
+  const [manterSaturado, setManterSaturado] = useState(false);
+  const [selecionada, setSelecionada] = useState<number | null>(null);
+  const [hud, setHud] = useState({
+    sat: sim.current.saturacao,
+    regua: 2,
+    alagadas: 0,
+    soterradas: 0,
+    desl: 0,
+    status: { VERDE: casas.length, AMARELO: 0, VERMELHO: 0 } as Record<StatusRisco, number>,
+  });
 
   useEffect(() => {
     const id = window.setInterval(() => {
       const s = sim.current;
       const { alagadas, soterradas } = contarAtingidas(casas, s);
-      setHud({ sat: s.saturacao, regua: leituraRegua(s.nivelAgua), alagadas, soterradas, desl: s.deslizamento });
+      setHud({
+        sat: s.saturacao,
+        regua: leituraRegua(s.nivelAgua),
+        alagadas,
+        soterradas,
+        desl: s.deslizamento,
+        status: contarStatus(casas, s),
+      });
     }, 250);
     return () => window.clearInterval(id);
   }, [casas]);
@@ -42,28 +73,38 @@ export default function TerrainSim() {
   }, [casas]);
 
   const nivel = nivelAlertaSim({ ...sim.current, chuva }, hud.alagadas + hud.soterradas);
+  const casaSel = selecionada !== null ? casas[selecionada] : undefined;
+  const avaliacao = casaSel ? avaliarCasa(casaSel, sim.current) : null;
 
   const reset = () => {
     Object.assign(sim.current, criarEstado());
     setChuva(sim.current.chuva);
-    setSaturado(false);
-    setCheia(false);
+    setRio(0);
+    setManterSaturado(false);
+    setSelecionada(null);
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
       <div
-        className="relative h-[520px] overflow-hidden rounded-xl border bg-surface shadow-card md:h-[640px]"
+        className="relative h-[540px] overflow-hidden rounded-xl border bg-surface shadow-card md:h-[680px]"
         data-scene-ready={ready ? "true" : undefined}
       >
         <Canvas shadows camera={{ position: [34, 26, 34], fov: 42 }} dpr={[1, 1.75]}>
-          <TerrainScene sim={sim} onReady={() => setReady(true)} />
+          <TerrainScene
+            sim={sim}
+            casas={casas}
+            selecionada={selecionada}
+            onSelect={setSelecionada}
+            onReady={() => setReady(true)}
+          />
         </Canvas>
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-            Gerando maquete topográfica…
+            Gerando maquete urbana…
           </div>
         )}
+
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
           {nivel ? (
             <Badge variant={TOM_ALERTA[nivel]} className="text-sm">
@@ -78,9 +119,64 @@ export default function TerrainSim() {
             {casas.length} edificações
           </Badge>
         </div>
-        <p className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-card/85 px-2 py-1 text-xs text-muted-foreground">
-          Arraste para girar · role para aproximar
-        </p>
+
+        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 rounded-md bg-card/90 px-3 py-1.5 text-xs">
+          {(["VERDE", "AMARELO", "VERMELHO"] as StatusRisco[]).map((s) => (
+            <span key={s} className="inline-flex items-center gap-1.5">
+              <span className={cn("size-2.5 rounded-full", DOT_STATUS[s])} />
+              {STATUS_LABEL[s]} <strong className="tabular">{hud.status[s]}</strong>
+            </span>
+          ))}
+          <span className="hidden text-muted-foreground sm:inline">· Clique em uma casa ou prédio</span>
+        </div>
+
+        {casaSel && avaliacao && (
+          <div className="absolute right-3 top-3 w-[min(320px,calc(100%-1.5rem))] rounded-xl border bg-popover p-4 shadow-card">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {casaSel.tipo === "PREDIO" ? (
+                  <Building2 className="size-5 text-accent-foreground" />
+                ) : (
+                  <Home className="size-5 text-accent-foreground" />
+                )}
+                <div>
+                  <p className="text-sm font-semibold leading-tight">{casaSel.nome}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{casaSel.codigo}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Fechar"
+                onClick={() => setSelecionada(null)}
+                className="rounded p-1 text-muted-foreground hover:bg-muted"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <dl className="mt-3 space-y-2 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Nível de risco</dt>
+                <dd>
+                  <Badge variant={TOM_STATUS[avaliacao.status]}>{STATUS_LABEL[avaliacao.status]}</Badge>
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Status do solo</dt>
+                <dd className="text-right font-medium">{avaliacao.solo}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Limite pluviométrico</dt>
+                <dd className="tabular font-semibold">{casaSel.limiteChuva} mm/h</dd>
+              </div>
+            </dl>
+            <div className="mt-3 rounded-lg bg-tech-soft p-3 text-sm">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
+                <MapPinned className="size-3.5" /> Rota de evacuação sugerida
+              </p>
+              <p className="mt-1">{casaSel.rota}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       <aside className="space-y-4">
@@ -96,7 +192,7 @@ export default function TerrainSim() {
             value={[chuva]}
             max={SIM.CHUVA_MAX}
             step={5}
-            onValueChange={([v]) => {
+            onValueChange={([v = 0]) => {
               setChuva(v);
               sim.current.chuva = v;
             }}
@@ -105,58 +201,80 @@ export default function TerrainSim() {
           <div className="mt-2 flex justify-between text-xs text-muted-foreground">
             <span>0</span>
             <span>Moderada 30</span>
-            <span>Extrema 80+</span>
+            <span>Crítica {SIM.CHUVA_CRITICA}+</span>
           </div>
         </section>
 
         <section className="space-y-4 rounded-xl border bg-card p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <Mountain className="size-4 text-warning" /> Saturação do solo
+            </h2>
+            <span className="tabular font-mono text-lg font-semibold">{Math.round(hud.sat * 100)}%</span>
+          </div>
+          <Slider
+            value={[Math.round(hud.sat * 100)]}
+            max={100}
+            step={1}
+            disabled={manterSaturado}
+            onValueChange={([v = 0]) => {
+              sim.current.saturacao = v / 100;
+              setHud((h) => ({ ...h, sat: v / 100 }));
+            }}
+            aria-label="Saturação do solo em porcentagem"
+          />
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="sat" className="flex items-center gap-2 text-sm font-semibold">
-              <Mountain className="size-4 text-warning" /> Solo saturado
+            <label htmlFor="sat" className="text-sm">
+              Manter solo saturado
             </label>
             <Switch
               id="sat"
-              checked={saturado}
+              checked={manterSaturado}
               onCheckedChange={(v) => {
-                setSaturado(v);
+                setManterSaturado(v);
                 sim.current.soloSaturado = v;
               }}
             />
           </div>
-          <Medidor label="Saturação do solo" valor={hud.sat} />
+          <p className="text-xs text-muted-foreground">
+            Com saturação ≥ {SIM.SATURACAO_CRITICA * 100}% e chuva ≥ {SIM.CHUVA_CRITICA} mm/h o talude rompe
+            automaticamente.
+          </p>
           <Button
             variant="warning"
             className="w-full"
             disabled={hud.desl > 0}
             onClick={() => {
-              sim.current.soloSaturado = true;
-              setSaturado(true);
-              sim.current.deslizando = true;
-              sim.current.deslizamento = 0.001;
+              iniciarDeslizamento(sim.current);
+              setManterSaturado(true);
             }}
           >
-            <Mountain /> {hud.desl > 0 ? (hud.desl < 1 ? "Deslizamento em curso…" : "Deslizamento concluído") : "Simular deslizamento"}
+            <Mountain />
+            {hud.desl > 0 ? (hud.desl < 1 ? "Deslizamento em curso…" : "Deslizamento concluído") : "Simular deslizamento"}
           </Button>
         </section>
 
         <section className="space-y-4 rounded-xl border bg-card p-5 shadow-card">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Waves className="size-4 text-tech" /> Régua fluviométrica
+              <Waves className="size-4 text-tech" /> Nível do rio
             </h2>
             <span className="tabular font-mono text-lg font-semibold">{hud.regua.toFixed(1).replace(".", ",")} m</span>
           </div>
-          <Button
-            variant={cheia ? "outline" : "navy"}
-            className="w-full"
-            onClick={() => {
-              const v = !cheia;
-              setCheia(v);
-              sim.current.cheia = v;
+          <Slider
+            value={[rio]}
+            max={100}
+            step={1}
+            onValueChange={([v = 0]) => {
+              setRio(v);
+              sim.current.rio = v / 100;
             }}
-          >
-            <Waves /> {cheia ? "Baixar nível do rio" : "Elevar nível do rio"}
-          </Button>
+            aria-label="Elevação do nível do rio"
+          />
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>Leito normal</span>
+            <span>Cheia máxima</span>
+          </div>
         </section>
 
         <section className="rounded-xl border bg-navy p-5 text-navy-foreground shadow-card">
@@ -176,22 +294,6 @@ export default function TerrainSim() {
           </Button>
         </section>
       </aside>
-    </div>
-  );
-}
-
-function Medidor({ label, valor }: { label: string; valor: number }) {
-  const pct = Math.round(valor * 100);
-  const cor = pct >= 85 ? "bg-danger" : pct >= 55 ? "bg-warning" : "bg-safe";
-  return (
-    <div>
-      <div className="flex justify-between text-xs">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="tabular font-semibold">{pct}%</span>
-      </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-        <div className={`h-full rounded-full transition-all ${cor}`} style={{ width: `${pct}%` }} />
-      </div>
     </div>
   );
 }

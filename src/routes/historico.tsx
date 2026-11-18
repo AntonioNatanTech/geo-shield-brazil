@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { desastresQuery } from "@/lib/api";
-import type { TipoRisco } from "@/lib/domain";
-import { filtrarDesastres, resumoDesastres } from "@/lib/rules";
+import type { Desastre } from "@/lib/domain";
+import { filtrarDesastres, resumoDesastres, type FiltroTipoDesastre } from "@/lib/rules";
 import { formatBRLCompacto, formatMesAno, formatNumero } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -33,19 +33,29 @@ export const Route = createFileRoute("/historico")({
   component: Historico,
 });
 
-const FILTROS: { id: "TODOS" | TipoRisco; label: string }[] = [
+const FILTROS: { id: FiltroTipoDesastre; label: string }[] = [
   { id: "TODOS", label: "Todos" },
   { id: "ENCHENTE", label: "Enchentes" },
   { id: "DESLIZAMENTO", label: "Deslizamentos" },
+  { id: "ROMPIMENTO_BARRAGEM", label: "Barragens" },
 ];
+
+const BADGE_TIPO: Record<Desastre["tipo"], "tech" | "warning" | "danger"> = {
+  ENCHENTE: "tech",
+  DESLIZAMENTO: "warning",
+  ENCHENTE_DESLIZAMENTO: "warning",
+  ROMPIMENTO_BARRAGEM: "danger",
+};
+
+const custo = (v: number | null) => (v === null ? "Não consolidado" : formatBRLCompacto(v));
 
 function Historico() {
   const { data } = useSuspenseQuery(desastresQuery);
   const [busca, setBusca] = useState("");
-  const [tipo, setTipo] = useState<"TODOS" | TipoRisco>("TODOS");
+  const [tipo, setTipo] = useState<FiltroTipoDesastre>("TODOS");
   const lista = useMemo(() => filtrarDesastres(data, { busca, tipo }), [data, busca, tipo]);
   const resumo = resumoDesastres(lista);
-  const maxCusto = Math.max(...data.map((d) => d.custoReconstrucao));
+  const maxCusto = Math.max(1, ...data.map((d) => d.custoReconstrucao ?? 0));
 
   return (
     <>
@@ -53,7 +63,7 @@ function Historico() {
         numero="04"
         eyebrow="Dados reais & custos"
         titulo="Histórico de desastres no Brasil"
-        descricao="Eventos que marcaram o país e o preço de não prevenir. Valores de reconstrução são estimativas públicas."
+        descricao="Enchentes, deslizamentos e rompimentos de barragens que marcaram o país — e o preço de não prevenir. Valores são estimativas públicas ou acordos de reparação."
       />
       <section className="py-10">
         <Container>
@@ -112,7 +122,7 @@ function Historico() {
                       <span className="ml-2 text-xs text-muted-foreground">{d.uf}</span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={d.tipo === "ENCHENTE" ? "tech" : "warning"}>{d.tipoDescricao}</Badge>
+                      <Badge variant={BADGE_TIPO[d.tipo]}>{d.tipoDescricao}</Badge>
                     </TableCell>
                     <TableCell className="min-w-56 text-sm">
                       <strong className="tabular text-danger">{formatNumero(d.mortos)} mortos</strong>
@@ -126,7 +136,7 @@ function Historico() {
                       {d.volumePluviometrico}
                     </TableCell>
                     <TableCell className="tabular whitespace-nowrap text-right font-semibold">
-                      {formatBRLCompacto(d.custoReconstrucao)}
+                      {custo(d.custoReconstrucao)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -163,13 +173,15 @@ function Historico() {
                 </dl>
                 <div className="mt-4">
                   <div className="flex items-baseline justify-between text-sm">
-                    <span className="text-muted-foreground">Reconstrução</span>
-                    <strong className="tabular">{formatBRLCompacto(d.custoReconstrucao)}</strong>
+                    <span className="text-muted-foreground">
+                      {d.tipo === "ROMPIMENTO_BARRAGEM" ? "Acordo de reparação" : "Reconstrução"}
+                    </span>
+                    <strong className="tabular">{custo(d.custoReconstrucao)}</strong>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-warning"
-                      style={{ width: `${Math.max(2, (d.custoReconstrucao / maxCusto) * 100)}%` }}
+                      style={{ width: `${Math.max(2, ((d.custoReconstrucao ?? 0) / maxCusto) * 100)}%` }}
                     />
                   </div>
                 </div>

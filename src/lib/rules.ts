@@ -47,9 +47,11 @@ export function nivelPorChuva(mmPorHora: number): NivelAlerta | null {
   return null;
 }
 
+export type FiltroTipoDesastre = "TODOS" | TipoRisco | "ROMPIMENTO_BARRAGEM";
+
 export interface FiltroDesastre {
   busca?: string;
-  tipo?: "TODOS" | TipoRisco;
+  tipo?: FiltroTipoDesastre;
 }
 
 export function filtrarDesastres(lista: Desastre[], { busca = "", tipo = "TODOS" }: FiltroDesastre) {
@@ -58,9 +60,11 @@ export function filtrarDesastres(lista: Desastre[], { busca = "", tipo = "TODOS"
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "");
-  return lista.filter((d) => {
+  return [...lista].sort((a, b) => b.data.localeCompare(a.data)).filter((d) => {
     const matchTipo =
-      tipo === "TODOS" || d.tipo === tipo || d.tipo === "ENCHENTE_DESLIZAMENTO";
+      tipo === "TODOS" ||
+      d.tipo === tipo ||
+      (d.tipo === "ENCHENTE_DESLIZAMENTO" && (tipo === "ENCHENTE" || tipo === "DESLIZAMENTO"));
     if (!matchTipo) return false;
     if (!q) return true;
     const alvo = `${d.localidade} ${d.uf} ${d.tipoDescricao} ${d.data}`
@@ -75,7 +79,7 @@ export function resumoDesastres(lista: Desastre[]) {
   return lista.reduce(
     (acc, d) => ({
       mortos: acc.mortos + d.mortos,
-      custo: acc.custo + d.custoReconstrucao,
+      custo: acc.custo + (d.custoReconstrucao ?? 0),
       desalojados: acc.desalojados + (d.desalojados ?? 0),
     }),
     { mortos: 0, custo: 0, desalojados: 0 },

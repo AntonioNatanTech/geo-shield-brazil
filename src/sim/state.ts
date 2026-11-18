@@ -10,6 +10,8 @@ export const SIM = {
   RIO_POR_CHUVA: 0.9, // extra water level at CHUVA_MAX
   RIO_VELOCIDADE: 0.45, // units / s
   DESL_VELOCIDADE: 0.22, // progress / s
+  SATURACAO_CRITICA: 0.95,
+  CHUVA_CRITICA: 60, // mm/h
 } as const;
 
 export interface SimState {
@@ -18,7 +20,8 @@ export interface SimState {
   soloSaturado: boolean;
   deslizamento: number; // 0 idle, (0,1] progress
   deslizando: boolean;
-  cheia: boolean;
+  /** river level control, 0 (normal) to 1 (maximum flood) */
+  rio: number;
   nivelAgua: number;
 }
 
@@ -29,7 +32,7 @@ export function criarEstado(): SimState {
     soloSaturado: false,
     deslizamento: 0,
     deslizando: false,
-    cheia: false,
+    rio: 0,
     nivelAgua: TERRENO.NIVEL_RIO_NORMAL,
   };
 }
@@ -42,10 +45,14 @@ export function passo(s: SimState, dt: number) {
   const alvo =
     TERRENO.NIVEL_RIO_NORMAL +
     (s.chuva / SIM.CHUVA_MAX) * SIM.RIO_POR_CHUVA +
-    (s.cheia ? TERRENO.NIVEL_CHEIA_MAX - TERRENO.NIVEL_RIO_NORMAL : 0);
+    s.rio * (TERRENO.NIVEL_CHEIA_MAX - TERRENO.NIVEL_RIO_NORMAL);
   const diff = alvo - s.nivelAgua;
   s.nivelAgua += Math.sign(diff) * Math.min(Math.abs(diff), SIM.RIO_VELOCIDADE * dt);
 
+  // Critical threshold: saturated soil under heavy rain triggers the landslide on its own
+  if (!s.deslizando && s.deslizamento === 0 && s.saturacao >= SIM.SATURACAO_CRITICA && s.chuva >= SIM.CHUVA_CRITICA) {
+    s.deslizando = true;
+  }
   if (s.deslizando) {
     s.deslizamento = Math.min(1, s.deslizamento + SIM.DESL_VELOCIDADE * dt);
     if (s.deslizamento >= 1) s.deslizando = false;
@@ -79,6 +86,13 @@ export function contarAtingidas(casas: Casa[], s: SimState) {
 /** River gauge reading in metres shown to the user (normal ≈ 2 m). */
 export function leituraRegua(nivelAgua: number) {
   return 2 + (nivelAgua - TERRENO.NIVEL_RIO_NORMAL) * 3.2;
+}
+
+export function iniciarDeslizamento(s: SimState) {
+  if (s.deslizamento > 0) return;
+  s.soloSaturado = true;
+  s.saturacao = 1;
+  s.deslizando = true;
 }
 
 export function nivelAlertaSim(s: SimState, atingidas: number): NivelAlerta | null {
