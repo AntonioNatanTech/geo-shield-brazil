@@ -63,7 +63,7 @@ export default function RiskMap({
               <br />
               {TIPO_RISCO_LABEL[a.tipo]} · Risco {SEVERIDADE_LABEL[a.severidade]}
               <br />
-              População exposta: {formatNumero(a.populacaoExposta)}
+              População exposta: {a.populacaoExposta == null ? 'Não informada' : formatNumero(a.populacaoExposta)}
             </Popup>
           </Polygon>
         );
@@ -98,7 +98,7 @@ export default function RiskMap({
             {s.id}
             <br />
             Leitura: <strong>
-              {String(s.leitura).replace(".", ",")} {s.unidade}
+              {s.leitura == null ? 'Sem leitura' : String(s.leitura).replace(".", ",")} {s.unidade}
             </strong>
             <br />
             Status: {s.status}

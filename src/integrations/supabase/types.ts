@@ -14,10 +14,309 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alertadefesacivil: {
+        Row: {
+          area_risco_id: number | null
+          data_emissao: string | null
+          id: number
+          mensagem: string
+          nivel_alerta: string
+          status_resolucao: string | null
+        }
+        Insert: {
+          area_risco_id?: number | null
+          data_emissao?: string | null
+          id?: number
+          mensagem: string
+          nivel_alerta: string
+          status_resolucao?: string | null
+        }
+        Update: {
+          area_risco_id?: number | null
+          data_emissao?: string | null
+          id?: number
+          mensagem?: string
+          nivel_alerta?: string
+          status_resolucao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertadefesacivil_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "arearisco"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alertadefesacivil_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "v_area_risco"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arearisco: {
+        Row: {
+          geometria: unknown
+          id: number
+          municipio: string | null
+          nivel_vulnerabilidade: string
+          nome_localidade: string
+          populacao_exposta: number | null
+          regiao_id: number | null
+          tipo_risco: string
+          uf: string | null
+        }
+        Insert: {
+          geometria?: unknown
+          id?: number
+          municipio?: string | null
+          nivel_vulnerabilidade: string
+          nome_localidade: string
+          populacao_exposta?: number | null
+          regiao_id?: number | null
+          tipo_risco: string
+          uf?: string | null
+        }
+        Update: {
+          geometria?: unknown
+          id?: number
+          municipio?: string | null
+          nivel_vulnerabilidade?: string
+          nome_localidade?: string
+          populacao_exposta?: number | null
+          regiao_id?: number | null
+          tipo_risco?: string
+          uf?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arearisco_regiao_id_fkey"
+            columns: ["regiao_id"]
+            isOneToOne: false
+            referencedRelation: "regiao"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      historicodesastre: {
+        Row: {
+          area_risco_id: number | null
+          danos_estimados: number | null
+          data_ocorrencia: string
+          desalojados: number | null
+          descricao: string
+          id: number
+          localidade: string | null
+          mortos: number | null
+          referencia: string | null
+          severidade: string
+          tipo_descricao: string | null
+          tipo_evento: string | null
+          uf: string | null
+          volume_pluviometrico: string | null
+        }
+        Insert: {
+          area_risco_id?: number | null
+          danos_estimados?: number | null
+          data_ocorrencia: string
+          desalojados?: number | null
+          descricao: string
+          id?: number
+          localidade?: string | null
+          mortos?: number | null
+          referencia?: string | null
+          severidade: string
+          tipo_descricao?: string | null
+          tipo_evento?: string | null
+          uf?: string | null
+          volume_pluviometrico?: string | null
+        }
+        Update: {
+          area_risco_id?: number | null
+          danos_estimados?: number | null
+          data_ocorrencia?: string
+          desalojados?: number | null
+          descricao?: string
+          id?: number
+          localidade?: string | null
+          mortos?: number | null
+          referencia?: string | null
+          severidade?: string
+          tipo_descricao?: string | null
+          tipo_evento?: string | null
+          uf?: string | null
+          volume_pluviometrico?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historicodesastre_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "arearisco"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historicodesastre_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "v_area_risco"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leiturasensor: {
+        Row: {
+          data_hora: string | null
+          id: number
+          sensor_id: number | null
+          unidade_medida: string
+          valor_registrado: number
+        }
+        Insert: {
+          data_hora?: string | null
+          id?: number
+          sensor_id?: number | null
+          unidade_medida: string
+          valor_registrado: number
+        }
+        Update: {
+          data_hora?: string | null
+          id?: number
+          sensor_id?: number | null
+          unidade_medida?: string
+          valor_registrado?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leiturasensor_sensor_id_fkey"
+            columns: ["sensor_id"]
+            isOneToOne: false
+            referencedRelation: "sensor"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leiturasensor_sensor_id_fkey"
+            columns: ["sensor_id"]
+            isOneToOne: false
+            referencedRelation: "v_sensor"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      regiao: {
+        Row: {
+          cep_base: string | null
+          id: number
+          nome: string
+          populacao_estimada: number | null
+        }
+        Insert: {
+          cep_base?: string | null
+          id?: number
+          nome: string
+          populacao_estimada?: number | null
+        }
+        Update: {
+          cep_base?: string | null
+          id?: number
+          nome?: string
+          populacao_estimada?: number | null
+        }
+        Relationships: []
+      }
+      sensor: {
+        Row: {
+          area_risco_id: number | null
+          codigo_sensor: string
+          id: number
+          localizacao: unknown
+          status_operacao: string | null
+          tipo_sensor: string
+        }
+        Insert: {
+          area_risco_id?: number | null
+          codigo_sensor: string
+          id?: number
+          localizacao?: unknown
+          status_operacao?: string | null
+          tipo_sensor: string
+        }
+        Update: {
+          area_risco_id?: number | null
+          codigo_sensor?: string
+          id?: number
+          localizacao?: unknown
+          status_operacao?: string | null
+          tipo_sensor?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sensor_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "arearisco"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sensor_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "v_area_risco"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      v_area_risco: {
+        Row: {
+          centro_lat: number | null
+          centro_lng: number | null
+          geojson: Json | null
+          id: number | null
+          municipio: string | null
+          nivel_vulnerabilidade: string | null
+          nome_localidade: string | null
+          populacao_estimada: number | null
+          populacao_exposta: number | null
+          regiao: string | null
+          tipo_risco: string | null
+          uf: string | null
+        }
+        Relationships: []
+      }
+      v_sensor: {
+        Row: {
+          area_risco_id: number | null
+          codigo_sensor: string | null
+          data_hora: string | null
+          id: number | null
+          lat: number | null
+          lng: number | null
+          status_operacao: string | null
+          tipo_sensor: string | null
+          unidade_medida: string | null
+          valor_registrado: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sensor_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "arearisco"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sensor_area_risco_id_fkey"
+            columns: ["area_risco_id"]
+            isOneToOne: false
+            referencedRelation: "v_area_risco"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       [_ in never]: never

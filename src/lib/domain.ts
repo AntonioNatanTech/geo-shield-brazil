@@ -3,7 +3,7 @@
  * (entities AreaRisco, Sensor, Desastre, Alerta). Keep field names in sync with the backend DTOs.
  */
 export type TipoRisco = "DESLIZAMENTO" | "ENCHENTE";
-export type Severidade = "BAIXO" | "MEDIO" | "ALTO";
+export type Severidade = "BAIXO" | "MEDIO" | "ALTO" | "CRITICO";
 export type TipoSensor = "PLUVIOMETRO" | "REGUA_FLUVIOMETRICA" | "ACELEROMETRO";
 export type TipoDesastre = TipoRisco | "ENCHENTE_DESLIZAMENTO" | "ROMPIMENTO_BARRAGEM";
 export type NivelAlerta = "ATENCAO" | "ALERTA" | "EMERGENCIA" | "EVACUACAO";
@@ -15,7 +15,7 @@ export interface AreaRisco {
   uf: string;
   tipo: TipoRisco;
   severidade: Severidade;
-  populacaoExposta: number;
+  populacaoExposta: number | null;
   /** GeoJSON-like ring as [lat, lng] pairs (WGS84 / SRID 4326) */
   poligono: [number, number][];
   centro: [number, number];
@@ -28,7 +28,7 @@ export interface Sensor {
   areaId: string;
   lat: number;
   lng: number;
-  leitura: number;
+  leitura: number | null;
   unidade: string;
   status: "ONLINE" | "INSTAVEL" | "OFFLINE";
 }
@@ -57,7 +57,7 @@ export interface Alerta {
   titulo: string;
   mensagem: string;
   sensorId: string;
-  leitura: number;
+  leitura: number | null;
   unidade: string;
   /** minutes ago the alert was issued (mock); the API returns an ISO timestamp */
   minutosAtras: number;

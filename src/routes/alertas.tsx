@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, BellRing, Megaphone, Mountain, Radio, ShieldAlert, Siren, Waves } from "lucide-react";
 import { Container, PageHeader } from "@/components/site/PageHeader";
@@ -40,10 +40,13 @@ const ESTILO: Record<NivelAlerta, { card: string; faixa: string; icon: typeof Si
 
 function Alertas() {
   const { data } = useSuspenseQuery(alertasQuery);
+  const queryClient = useQueryClient();
   const [alertas, setAlertas] = useState<Alerta[]>(data);
   const [filtro, setFiltro] = useState<NivelAlerta | "TODOS">("TODOS");
   const [pulso, setPulso] = useState<string | null>(null);
   const [log, setLog] = useState<{ id: string; texto: string; t: number }[]>([]);
+
+  useEffect(() => { setAlertas(data); }, [data]);
 
   useEffect(() => {
     let n = 0;
@@ -56,8 +59,8 @@ function Alertas() {
       setLog((l) =>
         [{ id: `${novo.id}-${n++}`, texto: `${novo.sensorId} → ${String(novo.leitura).replace(".", ",")} ${novo.unidade}`, t: Date.now() }, ...l].slice(0, 8),
       );
-    });
-  }, []);
+    }, () => { void queryClient.invalidateQueries({ queryKey: ['alertas'] }); });
+  }, [queryClient]);
 
   // Age alerts by one minute every minute (client only)
   useEffect(() => {
@@ -83,7 +86,7 @@ function Alertas() {
         descricao="Status dos alertas emitidos pela Defesa Civil, atualizados a partir das leituras dos sensores em campo."
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-safe/40 bg-safe/10 px-3 py-1 font-mono text-xs text-safe">
-          <Radio className="size-3.5" /> {API_CONFIGURADA ? "Conectado via SSE" : "Telemetria simulada · ao vivo"}
+          <Radio className="size-3.5" /> {API_CONFIGURADA ? "Conectado via SSE" : "Lovable Cloud · dados de teste"}
         </span>
       </PageHeader>
 
@@ -114,6 +117,7 @@ function Alertas() {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
             <ul className="space-y-3" aria-live="polite">
+              {ordenados.length === 0 && <li className="py-8 text-muted-foreground">Nenhum alerta ativo neste nível.</li>}
               {ordenados.map((a) => {
                 const E = ESTILO[a.nivel];
                 return (
@@ -142,12 +146,12 @@ function Alertas() {
                     </div>
                     <h2 className="mt-2 text-lg font-semibold">{a.titulo}</h2>
                     <p className="mt-1 text-sm text-muted-foreground">{a.mensagem}</p>
-                    <div className="mt-3 flex items-center gap-3 font-mono text-xs">
+                    {a.sensorId && <div className="mt-3 flex items-center gap-3 font-mono text-xs">
                       <span className="rounded bg-muted px-2 py-1">{a.sensorId}</span>
                       <span className="tabular font-semibold">
                         {String(a.leitura).replace(".", ",")} {a.unidade}
                       </span>
-                    </div>
+                    </div>}
                   </li>
                 );
               })}

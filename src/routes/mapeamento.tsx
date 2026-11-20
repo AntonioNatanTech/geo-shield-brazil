@@ -48,13 +48,13 @@ const SENSORES_UI: { id: TipoSensor; label: string; icon: typeof Gauge; cor: str
   { id: "ACELEROMETRO", label: "Acelerômetros de solo", icon: Radio, cor: "text-warning" },
 ];
 
-const SEV_DOT: Record<Severidade, string> = { BAIXO: "bg-safe", MEDIO: "bg-warning", ALTO: "bg-danger" };
+const SEV_DOT: Record<Severidade, string> = { BAIXO: "bg-safe", MEDIO: "bg-warning", ALTO: "bg-danger", CRITICO: "bg-danger" };
 
 function Mapeamento() {
   const { data: areas } = useSuspenseQuery(areasRiscoQuery);
   const { data: sensores } = useSuspenseQuery(sensoresQuery);
   const [tipos, setTipos] = useState<TipoRisco[]>(["DESLIZAMENTO", "ENCHENTE"]);
-  const [sevs, setSevs] = useState<Severidade[]>(["BAIXO", "MEDIO", "ALTO"]);
+  const [sevs, setSevs] = useState<Severidade[]>(["BAIXO", "MEDIO", "ALTO", "CRITICO"]);
   const [tiposSensor, setTiposSensor] = useState<TipoSensor[]>(["PLUVIOMETRO", "REGUA_FLUVIOMETRICA", "ACELEROMETRO"]);
   const [selecionada, setSelecionada] = useState<AreaRisco | null>(null);
 
@@ -114,7 +114,7 @@ function Mapeamento() {
                 Severidade
               </legend>
               <div className="flex flex-wrap gap-2">
-                {(["BAIXO", "MEDIO", "ALTO"] as Severidade[]).map((s) => {
+                {(["BAIXO", "MEDIO", "ALTO", "CRITICO"] as Severidade[]).map((s) => {
                   const ativo = sevs.includes(s);
                   return (
                     <button
@@ -178,7 +178,7 @@ function Mapeamento() {
                   <p className="mt-1 font-semibold">{selecionada.nome}</p>
                   <p className="mt-2 text-sm text-muted-foreground">
                     População exposta:{" "}
-                    <strong className="tabular text-foreground">{formatNumero(selecionada.populacaoExposta)}</strong>
+                    <strong className="tabular text-foreground">{selecionada.populacaoExposta == null ? 'Não informada' : formatNumero(selecionada.populacaoExposta)}</strong>
                   </p>
                   <button
                     type="button"

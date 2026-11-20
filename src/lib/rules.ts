@@ -5,12 +5,14 @@ export const SEVERIDADE_TOM: Record<Severidade, "safe" | "warning" | "danger"> =
   BAIXO: "safe",
   MEDIO: "warning",
   ALTO: "danger",
+  CRITICO: "danger",
 };
 
 export const SEVERIDADE_LABEL: Record<Severidade, string> = {
   BAIXO: "Baixo",
   MEDIO: "Médio",
   ALTO: "Alto",
+  CRITICO: "Crítico",
 };
 
 export const TIPO_RISCO_LABEL: Record<TipoRisco, string> = {

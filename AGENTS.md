@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## GeoRisco data boundaries
+- Preserve the uploaded relational/spatial model using PostgreSQL's unquoted lowercase table names; expose GeoJSON through security-invoker views to keep Leaflet independent of PostGIS encoding.
+- Public pages read Cloud through a public server function and read-only RLS; write access stays in the Cloud management panel, never granted to arbitrary visitors.
+- Keep external Spring REST/SSE optional, but default to real Cloud data without silent demo fallbacks; live alert subscriptions refresh the persisted rows, including resolved alerts.

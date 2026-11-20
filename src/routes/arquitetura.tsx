@@ -108,15 +108,16 @@ const CAMADAS = [
 
 function Arquitetura() {
   const [sgbd, setSgbd] = useState("postgres");
-  const atual = SGBDS.find((s) => s.id === sgbd) ?? SGBDS[1]!;
+  const atual = SGBDS.find((s) => s.id === sgbd) ?? SGBDS[0];
+  if (!atual) return null;
 
   return (
     <>
       <PageHeader
         numero="07"
         eyebrow="Arquitetura & conexão SQL"
-        titulo="Compatibilidade universal com bancos SQL"
-        descricao="O frontend nunca fala diretamente com o banco. A API em Java (Spring Boot + Spring Data JPA + Hibernate Spatial) desacopla a interface do SGBD: trocar de banco é trocar driver e dialeto."
+        titulo="Modelo geoespacial conectado ao Lovable Cloud"
+        descricao="Regiões, áreas de risco, sensores, leituras, alertas e histórico de desastres seguem o modelo enviado. PostgreSQL com PostGIS armazena polígonos e pontos em SRID 4326."
       />
 
       <section className="py-16">
@@ -142,11 +143,11 @@ function Arquitetura() {
           <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-tech/60 bg-tech-soft p-4 text-sm">
             <Monitor className="size-5 shrink-0 text-accent-foreground" />
             <p>
-              <strong>Este frontend</strong> consome apenas a API REST/SSE — configure{" "}
+              <strong>Conexão atual:</strong> Lovable Cloud com PostgreSQL/PostGIS. A integração externa opcional usa{" "}
               <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs">VITE_GEORISCO_API_URL</code>{" "}
               para apontar para o seu backend.{" "}
               <Badge variant={API_CONFIGURADA ? "safe" : "warning"} className="ml-1">
-                {API_CONFIGURADA ? "API conectada" : "Usando dados de demonstração"}
+                {API_CONFIGURADA ? "API externa" : "Lovable Cloud conectado"}
               </Badge>
             </p>
           </div>
@@ -154,6 +155,11 @@ function Arquitetura() {
       </section>
 
       <section className="border-y bg-surface py-16">
+        <Container className="mb-10">
+          <h2 className="text-2xl font-bold">Seu modelo de dados</h2>
+          <p className="mt-3 text-muted-foreground">Regiao → AreaRisco → Sensor → LeituraSensor. AreaRisco também se relaciona a AlertaDefesaCivil e HistoricoDesastre. Os nomes aparecem em minúsculas no banco, seguindo a convenção do PostgreSQL.</p>
+          <p className="mt-3 text-muted-foreground">Um pluviômetro com leitura de 40 mm/h ou mais gera Emergência automaticamente. Réguas e acelerômetros não acionam essa regra. Os registros iniciais são dados de teste, não alertas oficiais; não há envio automático para a Defesa Civil.</p>
+        </Container>
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <h2 className="text-2xl font-bold tracking-tight">SGBDs suportados</h2>

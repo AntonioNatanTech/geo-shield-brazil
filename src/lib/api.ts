@@ -5,9 +5,8 @@
  * unreachable — the bundled sample data is returned so the UI keeps working.
  */
 import { queryOptions } from "@tanstack/react-query";
-import { AREAS_RISCO, SENSORES } from "@/data/areas";
-import { DESASTRES } from "@/data/desastres";
-import { ALERTAS } from "@/data/alertas";
+import { lerDadosCloud } from "./cloud.functions";
+import { supabase } from "@/integrations/supabase/client";
 import type { Alerta, AreaRisco, ContatoPayload, Desastre, Sensor } from "./domain";
 
 export const API_BASE = (import.meta.env.VITE_GEORISCO_API_URL ?? "").replace(/\/$/, "");
@@ -22,36 +21,35 @@ export const ENDPOINTS = {
   contato: "/api/v1/contato",
 } as const;
 
-async function getJson<T>(path: string, fallback: T): Promise<T> {
-  if (!API_CONFIGURADA) return fallback;
-  try {
+async function getJson<T>(path: string): Promise<T> {
     const res = await fetch(`${API_BASE}${path}`, { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
     return (await res.json()) as T;
-  } catch (err) {
-    console.warn(`[GeoRisco API] ${path} indisponível, usando dados locais.`, err);
-    return fallback;
-  }
 }
+
+export const dadosCloudQuery = queryOptions({ queryKey: ['cloud-dados'], queryFn: () => lerDadosCloud() });
 
 export const areasRiscoQuery = queryOptions({
   queryKey: ["areas-risco"],
-  queryFn: () => getJson<AreaRisco[]>(ENDPOINTS.areasRisco, AREAS_RISCO),
+  queryFn: async () => API_CONFIGURADA ? getJson<AreaRisco[]>(ENDPOINTS.areasRisco) : (await lerDadosCloud()).areas,
+  refetchInterval: 30000,
 });
 
 export const sensoresQuery = queryOptions({
   queryKey: ["sensores"],
-  queryFn: () => getJson<Sensor[]>(ENDPOINTS.sensores, SENSORES),
+  queryFn: async () => API_CONFIGURADA ? getJson<Sensor[]>(ENDPOINTS.sensores) : (await lerDadosCloud()).sensores,
+  refetchInterval: 15000,
 });
 
 export const desastresQuery = queryOptions({
   queryKey: ["desastres"],
-  queryFn: () => getJson<Desastre[]>(ENDPOINTS.desastres, DESASTRES),
+  queryFn: async () => API_CONFIGURADA ? getJson<Desastre[]>(ENDPOINTS.desastres) : (await lerDadosCloud()).desastres,
 });
 
 export const alertasQuery = queryOptions({
   queryKey: ["alertas"],
-  queryFn: () => getJson<Alerta[]>(ENDPOINTS.alertas, ALERTAS),
+  queryFn: async () => API_CONFIGURADA ? getJson<Alerta[]>(ENDPOINTS.alertas) : (await lerDadosCloud()).alertas,
+  refetchInterval: 15000,
 });
 
 export async function enviarContato(payload: ContatoPayload): Promise<{ protocolo: string }> {
@@ -73,18 +71,14 @@ export async function enviarContato(payload: ContatoPayload): Promise<{ protocol
  * otherwise emits simulated telemetry updates. Returns an unsubscribe function.
  * Call only in the browser (useEffect).
  */
-export function assinarAlertas(onAlerta: (a: Alerta) => void): () => void {
+export function assinarAlertas(onAlerta: (a: Alerta) => void, onMudanca: () => void): () => void {
   if (API_CONFIGURADA && typeof EventSource !== "undefined") {
     const es = new EventSource(`${API_BASE}${ENDPOINTS.alertasStream}`);
     es.addEventListener("alerta", (ev) => onAlerta(JSON.parse((ev as MessageEvent).data)));
     es.onmessage = (ev) => onAlerta(JSON.parse(ev.data));
     return () => es.close();
   }
-  const id = window.setInterval(() => {
-    const base = ALERTAS[Math.floor(Math.random() * ALERTAS.length)];
-    if (!base) return;
-    const delta = (Math.random() - 0.4) * (base.unidade === "m" ? 0.4 : 4);
-    onAlerta({ ...base, leitura: Math.max(0, Math.round((base.leitura + delta) * 10) / 10), minutosAtras: 0 });
-  }, 3500);
-  return () => window.clearInterval(id);
+  const channel = supabase.channel(`alertas-${crypto.randomUUID()}`).on('postgres_changes',
+    { event: '*', schema: 'public', table: 'alertadefesacivil' }, onMudanca).subscribe();
+  return () => { void supabase.removeChannel(channel); };
 }

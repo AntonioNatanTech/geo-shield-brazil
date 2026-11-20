@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795138012870,
+      "tag": "0000_georisco_modelo_espacial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795138037144,
+      "tag": "0001_georisco_campos_interface",
+      "breakpoints": true
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   Activity,
   ArrowRight,
@@ -14,9 +15,7 @@ import {
 import heroImg from "@/assets/hero-serra.jpg";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/site/PageHeader";
-import { AREAS_RISCO, SENSORES } from "@/data/areas";
-import { DESASTRES } from "@/data/desastres";
-import { ALERTAS } from "@/data/alertas";
+import { dadosCloudQuery } from '@/lib/api';
 import { formatBRLCompacto, formatNumero } from "@/lib/format";
 import { resumoDesastres } from "@/lib/rules";
 
@@ -39,6 +38,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(dadosCloudQuery),
   component: Index,
 });
 
@@ -53,10 +53,11 @@ const SECOES = [
 ] as const;
 
 function Index() {
-  const resumo = resumoDesastres(DESASTRES);
+  const { data } = useSuspenseQuery(dadosCloudQuery);
+  const resumo = resumoDesastres(data.desastres);
   const stats = [
-    { valor: String(AREAS_RISCO.length), label: "áreas de risco mapeadas" },
-    { valor: String(SENSORES.length), label: "sensores IoT online" },
+    { valor: String(data.areas.length), label: "áreas de risco mapeadas" },
+    { valor: String(data.sensores.filter(s => s.status === 'ONLINE').length), label: "sensores IoT ativos" },
     { valor: formatNumero(resumo.mortos), label: "vidas perdidas nos eventos registrados" },
     { valor: formatBRLCompacto(resumo.custo), label: "em reconstrução pós-desastre" },
   ];
@@ -76,7 +77,7 @@ function Index() {
 
         <Container className="flex min-h-[calc(92vh-4rem)] flex-col justify-center py-16">
           <p className="inline-flex w-fit items-center gap-2 rounded-full border border-tech/40 bg-tech/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.16em] text-tech">
-            <Radio className="size-3.5" /> Monitoramento ativo · 24/7
+            <Radio className="size-3.5" /> Lovable Cloud · dados de teste
           </p>
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-navy-foreground sm:text-5xl lg:text-6xl">
             GeoRisco Brasil: <span className="text-tech">Inteligência Geoespacial</span> para Salvar Vidas e
@@ -161,7 +162,7 @@ function Index() {
             </Link>
           </div>
           <ul className="mt-6 grid gap-3 md:grid-cols-3">
-            {ALERTAS.slice(0, 3).map((a) => (
+            {data.alertas.slice(0, 3).map((a) => (
               <li key={a.id} className="rounded-xl border bg-card p-5 shadow-card">
                 <p className="text-xs font-semibold uppercase tracking-wide text-danger">
                   {a.municipio}/{a.uf}
