@@ -1,6 +1,12 @@
 # GeoRisco Brasil — Roadmap
 
-## Current request: connect the uploaded SQL model
+## Current request: protected administration
+- [ ] Add invitation-based administrator authentication and role checks.
+- [ ] Build protected create/edit forms for regions, risk areas, sensors and alerts.
+- [ ] Connect writes to Cloud with administrator-only permissions.
+- [ ] Verify signed-out, unauthorized and administrator flows end to end.
+
+## Completed: connect the uploaded SQL model
 - [x] Create spatial model, safe public reads and rain-alert trigger.
 - [x] Import the uploaded sample rows and preserve historical events.
 - [x] Connect map, sensor readings, history and alerts to Cloud.
