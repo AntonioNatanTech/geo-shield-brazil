@@ -15,6 +15,20 @@
       "when": 1795138037144,
       "tag": "0001_georisco_campos_interface",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795221527729,
+      "tag": "0002_regra_chuva_testavel",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795221578518,
+      "tag": "0003_lecture_regra_chuva",
+      "breakpoints": true
     }
   ]
 }

@@ -1,10 +1,10 @@
 # GeoRisco Brasil — Roadmap
 
 ## Current request: connect the uploaded SQL model
-- [ ] Create spatial model, safe public reads and rain-alert trigger.
-- [ ] Import the uploaded sample rows and preserve historical events.
-- [ ] Connect map, sensor readings, history and alerts to Cloud.
-- [ ] Verify database rules and browser flows.
+- [x] Create spatial model, safe public reads and rain-alert trigger.
+- [x] Import the uploaded sample rows and preserve historical events.
+- [x] Connect map, sensor readings, history and alerts to Cloud.
+- [x] Verify database rules and browser flows.
 
 - [ ] Design system (navy header, cyan/amber/red, Inter)
 - [ ] Header/footer + 9 pages (Início, Quem Somos, Mapeamento, Histórico, Simulação 3D, Mídia, Arquitetura SQL, Alertas, FAQ & Contato)

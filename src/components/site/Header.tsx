@@ -1,12 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, Siren } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from '@tanstack/react-query';
+import { alertasQuery } from '@/lib/api';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./Logo";
 import { NAV_LINKS } from "./nav";
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setHydrated(true); }, []);
+  const { data: alertas } = useQuery(alertasQuery);
   return (
     <header className="fixed inset-x-0 top-0 z-[1000] border-b border-navy-border bg-navy-deep/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
@@ -39,7 +44,7 @@ export function Header() {
               <span className="animate-pulse-ring absolute inline-flex size-full rounded-full bg-danger" />
               <span className="relative inline-flex size-2 rounded-full bg-danger" />
             </span>
-            6 alertas ativos
+            {hydrated && alertas ? `${alertas.length} alertas ativos` : 'Central de alertas'}
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger

@@ -1,8 +1,8 @@
 /**
  * GeoRisco API client.
  * When VITE_GEORISCO_API_URL is set, every call hits the Spring Boot REST API
- * (`/api/v1/...`) and alerts stream over Server-Sent Events. Without it — or if the API is
- * unreachable — the bundled sample data is returned so the UI keeps working.
+ * (`/api/v1/...`) and alerts stream over Server-Sent Events. Otherwise, data is
+ * read from Lovable Cloud. Failures never silently replace real data with samples.
  */
 import { queryOptions } from "@tanstack/react-query";
 import { lerDadosCloud } from "./cloud.functions";
@@ -68,7 +68,7 @@ export async function enviarContato(payload: ContatoPayload): Promise<{ protocol
 
 /**
  * Subscribes to live alerts. Uses SSE from the API when configured;
- * otherwise emits simulated telemetry updates. Returns an unsubscribe function.
+ * otherwise watches persisted Cloud alerts. Returns an unsubscribe function.
  * Call only in the browser (useEffect).
  */
 export function assinarAlertas(onAlerta: (a: Alerta) => void, onMudanca: () => void): () => void {

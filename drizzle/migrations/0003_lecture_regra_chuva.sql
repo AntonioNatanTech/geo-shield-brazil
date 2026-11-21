@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.chuva_exige_emergencia(text,text,numeric) TO anon, authenticated;

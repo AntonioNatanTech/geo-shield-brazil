@@ -319,7 +319,10 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      chuva_exige_emergencia: {
+        Args: { tipo: string; unidade: string; valor: number }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
