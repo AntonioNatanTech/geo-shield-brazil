@@ -10,18 +10,32 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AcessoNegadoRouteImport } from './routes/acesso-negado'
 import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as ArquiteturaRouteImport } from './routes/arquitetura'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as MapeamentoRouteImport } from './routes/mapeamento'
 import { Route as MidiaRouteImport } from './routes/midia'
 import { Route as QuemSomosRouteImport } from './routes/quem-somos'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SimulacaoRouteImport } from './routes/simulacao'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcessoNegadoRoute = AcessoNegadoRouteImport.update({
+  id: '/acesso-negado',
+  path: '/acesso-negado',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlertasRoute = AlertasRouteImport.update({
@@ -32,6 +46,11 @@ const AlertasRoute = AlertasRouteImport.update({
 const ArquiteturaRoute = ArquiteturaRouteImport.update({
   id: '/arquitetura',
   path: '/arquitetura',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContatoRoute = ContatoRouteImport.update({
@@ -59,91 +78,131 @@ const QuemSomosRoute = QuemSomosRouteImport.update({
   path: '/quem-somos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SimulacaoRoute = SimulacaoRouteImport.update({
   id: '/simulacao',
   path: '/simulacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acesso-negado': typeof AcessoNegadoRoute
   '/alertas': typeof AlertasRoute
   '/arquitetura': typeof ArquiteturaRoute
+  '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
   '/historico': typeof HistoricoRoute
   '/mapeamento': typeof MapeamentoRoute
   '/midia': typeof MidiaRoute
   '/quem-somos': typeof QuemSomosRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/simulacao': typeof SimulacaoRoute
+  '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acesso-negado': typeof AcessoNegadoRoute
   '/alertas': typeof AlertasRoute
   '/arquitetura': typeof ArquiteturaRoute
+  '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
   '/historico': typeof HistoricoRoute
   '/mapeamento': typeof MapeamentoRoute
   '/midia': typeof MidiaRoute
   '/quem-somos': typeof QuemSomosRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/simulacao': typeof SimulacaoRoute
+  '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/acesso-negado': typeof AcessoNegadoRoute
   '/alertas': typeof AlertasRoute
   '/arquitetura': typeof ArquiteturaRoute
+  '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
   '/historico': typeof HistoricoRoute
   '/mapeamento': typeof MapeamentoRoute
   '/midia': typeof MidiaRoute
   '/quem-somos': typeof QuemSomosRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/simulacao': typeof SimulacaoRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/acesso-negado'
     | '/alertas'
     | '/arquitetura'
+    | '/auth'
     | '/contato'
     | '/historico'
     | '/mapeamento'
     | '/midia'
     | '/quem-somos'
+    | '/reset-password'
     | '/simulacao'
+    | '/admin'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/acesso-negado'
     | '/alertas'
     | '/arquitetura'
+    | '/auth'
     | '/contato'
     | '/historico'
     | '/mapeamento'
     | '/midia'
     | '/quem-somos'
+    | '/reset-password'
     | '/simulacao'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/acesso-negado'
     | '/alertas'
     | '/arquitetura'
+    | '/auth'
     | '/contato'
     | '/historico'
     | '/mapeamento'
     | '/midia'
     | '/quem-somos'
+    | '/reset-password'
     | '/simulacao'
+    | '/_authenticated/admin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AcessoNegadoRoute: typeof AcessoNegadoRoute
   AlertasRoute: typeof AlertasRoute
   ArquiteturaRoute: typeof ArquiteturaRoute
+  AuthRoute: typeof AuthRoute
   ContatoRoute: typeof ContatoRoute
   HistoricoRoute: typeof HistoricoRoute
   MapeamentoRoute: typeof MapeamentoRoute
   MidiaRoute: typeof MidiaRoute
   QuemSomosRoute: typeof QuemSomosRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SimulacaoRoute: typeof SimulacaoRoute
 }
 
@@ -154,6 +213,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acesso-negado': {
+      id: '/acesso-negado'
+      path: '/acesso-negado'
+      fullPath: '/acesso-negado'
+      preLoaderRoute: typeof AcessoNegadoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alertas': {
@@ -168,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/arquitetura'
       fullPath: '/arquitetura'
       preLoaderRoute: typeof ArquiteturaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contato': {
@@ -205,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuemSomosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/simulacao': {
       id: '/simulacao'
       path: '/simulacao'
@@ -212,18 +299,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SimulacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AcessoNegadoRoute: AcessoNegadoRoute,
   AlertasRoute: AlertasRoute,
   ArquiteturaRoute: ArquiteturaRoute,
+  AuthRoute: AuthRoute,
   ContatoRoute: ContatoRoute,
   HistoricoRoute: HistoricoRoute,
   MapeamentoRoute: MapeamentoRoute,
   MidiaRoute: MidiaRoute,
   QuemSomosRoute: QuemSomosRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SimulacaoRoute: SimulacaoRoute,
 }
 export const routeTree = rootRouteImport

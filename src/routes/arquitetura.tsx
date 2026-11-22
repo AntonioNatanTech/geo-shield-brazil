@@ -142,14 +142,14 @@ function Arquitetura() {
           </div>
           <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-tech/60 bg-tech-soft p-4 text-sm">
             <Monitor className="size-5 shrink-0 text-accent-foreground" />
-            <p>
+            <div className="text-sm">
               <strong>Conexão atual:</strong> Lovable Cloud com PostgreSQL/PostGIS. A integração externa opcional usa{" "}
               <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs">VITE_GEORISCO_API_URL</code>{" "}
               para apontar para o seu backend.{" "}
               <Badge variant={API_CONFIGURADA ? "safe" : "warning"} className="ml-1">
                 {API_CONFIGURADA ? "API externa" : "Lovable Cloud conectado"}
               </Badge>
-            </p>
+            </div>
           </div>
         </Container>
       </section>

@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_convites: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          usado_em: string | null
+          usado_por: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          usado_em?: string | null
+          usado_por?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          usado_em?: string | null
+          usado_por?: string | null
+        }
+        Relationships: []
+      }
       alertadefesacivil: {
         Row: {
           area_risco_id: number | null
@@ -268,6 +292,24 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       v_area_risco: {
@@ -323,9 +365,17 @@ export type Database = {
         Args: { tipo: string; unidade: string; valor: number }
         Returns: boolean
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      resgatar_convite_admin: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -452,6 +502,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
