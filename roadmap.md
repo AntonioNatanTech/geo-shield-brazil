@@ -24,3 +24,7 @@
 - [ ] Brief 2: 3D sim — per-building risk colors (green/yellow/red), streets, bridges, trees, cars, click popover (code name, soil status, risk, max rain, evacuation route), auto landslide at critical saturation, river level slider
 - [ ] Brief 2: green = #10B981, white page bg with #F8FAFC cards
 - [ ] Brief 2: Arquitetura — data model AreaRisco, Sensor, LeituraSensor, AlertaDefesaCivil, HistoricoDesastre
+
+## Completed: media player and instant sign-up
+- [x] Turn on automatic e-mail confirmation for new accounts.
+- [x] Real YouTube videos per theme playing in a built-in player on Mídia.

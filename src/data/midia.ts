@@ -1,24 +1,16 @@
-import enchente from "@/assets/video-enchente.jpg";
-import deslizamento from "@/assets/video-deslizamento.jpg";
-import evacuacao from "@/assets/video-evacuacao.jpg";
-import relato from "@/assets/video-relato.jpg";
-import sensores from "@/assets/video-sensores.jpg";
-import hero from "@/assets/hero-serra.jpg";
-
 export type CategoriaVideo = "REPORTAGEM" | "RELATO" | "ORIENTACAO" | "TECNOLOGIA";
 
 export interface Video {
   id: string;
+  /** 11-character YouTube video id */
+  youtubeId: string;
   titulo: string;
   descricao: string;
   categoria: CategoriaVideo;
   duracao: string;
-  thumb: string;
-  /** YouTube search for now; swap for the real video URL when available */
-  url: string;
+  /** Channel that published the video */
+  fonte: string;
 }
-
-const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
 export const CATEGORIA_LABEL: Record<CategoriaVideo, string> = {
   REPORTAGEM: "Reportagem",
@@ -27,59 +19,73 @@ export const CATEGORIA_LABEL: Record<CategoriaVideo, string> = {
   TECNOLOGIA: "Tecnologia",
 };
 
+export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+export const youtubeEmbedUrl = (id: string) =>
+  `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+export const youtubeThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
 export const VIDEOS: Video[] = [
   {
     id: "v1",
-    titulo: "Enchentes no Rio Grande do Sul: a maior tragédia climática do estado",
-    descricao: "Cobertura dos resgates de barco e da cheia histórica do Guaíba em maio de 2024.",
+    youtubeId: "vj8WrXRzofo",
+    titulo: "Especial Rio Grande do Sul: da tragédia à reconstrução",
+    descricao: "A cheia histórica do Guaíba em maio de 2024, os resgates de barco e o recomeço das cidades gaúchas.",
     categoria: "REPORTAGEM",
-    duracao: "12:40",
-    thumb: enchente,
-    url: yt("enchentes rio grande do sul 2024 reportagem"),
+    duracao: "44:38",
+    fonte: "TV Brasil",
   },
   {
     id: "v2",
-    titulo: "Petrópolis: um ano depois do Morro da Oficina",
-    descricao: "Moradores contam como foi a madrugada de fevereiro de 2022 e a reconstrução.",
-    categoria: "RELATO",
-    duracao: "08:15",
-    thumb: relato,
-    url: yt("petrópolis morro da oficina relato moradores"),
+    youtubeId: "3vU-P-ay4YU",
+    titulo: "Petrópolis: a tragédia do Morro da Oficina pelo olhar dos repórteres",
+    descricao: "Quem cobriu a madrugada de fevereiro de 2022 conta o que viu na Serra Fluminense.",
+    categoria: "REPORTAGEM",
+    duracao: "07:47",
+    fonte: "VEJA",
   },
   {
     id: "v3",
-    titulo: "Como agir em caso de alerta de deslizamento",
-    descricao: "Sinais de risco: rachaduras, portas emperrando, árvores inclinadas e água barrenta.",
+    youtubeId: "1V1mzgYzYH0",
+    titulo: "Deslizamentos: sinais de risco e como agir",
+    descricao: "Rachaduras, portas emperrando, árvores inclinadas e água barrenta: saiba quando sair de casa.",
     categoria: "ORIENTACAO",
-    duracao: "04:30",
-    thumb: evacuacao,
-    url: yt("defesa civil orientação deslizamento sinais de risco"),
+    duracao: "05:32",
+    fonte: "Aprendendo Defesa Civil",
   },
   {
     id: "v4",
-    titulo: "São Sebastião: 683 mm em 24 horas",
-    descricao: "O recorde de chuva que devastou a Vila Sahy no Litoral Norte paulista.",
-    categoria: "REPORTAGEM",
-    duracao: "10:05",
-    thumb: deslizamento,
-    url: yt("são sebastião vila sahy chuva 2023 reportagem"),
+    youtubeId: "cdb1TIvZ7lg",
+    titulo: "Vila Sahy: moradores relatam a vida depois da tragédia",
+    descricao: "Um ano e meio após a chuva recorde em São Sebastião, sobreviventes contam por que ainda não se sentem seguros.",
+    categoria: "RELATO",
+    duracao: "05:41",
+    fonte: "Brasil de Fato",
   },
   {
     id: "v5",
+    youtubeId: "xBqpnQhnoAg",
     titulo: "Pluviômetros automáticos: como funciona o monitoramento",
-    descricao: "Da coleta no morro ao alerta no celular: telemetria em tempo real.",
+    descricao: "Da coleta da chuva no morro ao alerta no celular: telemetria em tempo real.",
     categoria: "TECNOLOGIA",
-    duracao: "06:50",
-    thumb: sensores,
-    url: yt("pluviômetro automático cemaden monitoramento"),
+    duracao: "02:34",
+    fonte: "Record Paulista",
   },
   {
     id: "v6",
+    youtubeId: "MkXhZ_mKJVg",
+    titulo: "Cemaden: o centro que vigia o risco de desastres no Brasil",
+    descricao: "Conheça a sala de situação que cruza dados de chuva, solo e rios para emitir alertas.",
+    categoria: "TECNOLOGIA",
+    duracao: "04:17",
+    fonte: "Cemaden Oficial",
+  },
+  {
+    id: "v7",
+    youtubeId: "4E2kQE7p0yc",
     titulo: "Cadastre-se: alertas da Defesa Civil por SMS (40199)",
-    descricao: "Envie seu CEP para 40199 e receba avisos gratuitos da sua região.",
+    descricao: "Envie seu CEP para 40199 e receba avisos gratuitos da sua região no celular.",
     categoria: "ORIENTACAO",
-    duracao: "02:20",
-    thumb: hero,
-    url: yt("defesa civil alerta sms 40199"),
+    duracao: "01:29",
+    fonte: "Balanço Geral Criciúma",
   },
 ];
