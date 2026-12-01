@@ -12,6 +12,7 @@ import {
   type Casa,
 } from "@/sim/terrain";
 import { casaSoterrada, frenteDeslizamento, passo, SIM, type SimState } from "@/sim/state";
+import { Barragem, Pessoas, Sensores } from "./SceneExtras";
 import { avaliarCasa, type StatusRisco } from "@/sim/risco";
 
 // Scene palette (3D materials, not UI colors)
@@ -519,12 +520,16 @@ export function TerrainScene({
   selecionada,
   onSelect,
   onReady,
+  versao = 0,
+  cenario = "LIVRE",
 }: {
   sim: SimRef;
   casas: Casa[];
   selecionada: number | null;
   onSelect: (id: number | null) => void;
   onReady: () => void;
+  versao?: number;
+  cenario?: string;
 }) {
   const arvores = useMemo(() => gerarArvores(casas), [casas]);
   return (
@@ -554,6 +559,9 @@ export function TerrainScene({
       <Pontes />
       <Carros sim={sim} />
       <Detritos sim={sim} />
+      <Sensores sim={sim} />
+      <Pessoas key={versao} sim={sim} />
+      {cenario === "BRUMADINHO" && <Barragem />}
       <Agua sim={sim} />
       <Chuva sim={sim} />
       <OrbitControls target={[2, 2, 0]} maxPolarAngle={Math.PI / 2.25} minDistance={14} maxDistance={90} enableDamping />

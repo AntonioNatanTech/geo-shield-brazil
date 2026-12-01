@@ -14,7 +14,10 @@ export const SIM = {
   CHUVA_CRITICA: 60, // mm/h
 } as const;
 
+export type Cenario = "LIVRE" | "RS2024" | "BRUMADINHO";
+
 export interface SimState {
+  cenario: Cenario;
   chuva: number;
   saturacao: number;
   soloSaturado: boolean;
@@ -27,6 +30,7 @@ export interface SimState {
 
 export function criarEstado(): SimState {
   return {
+    cenario: "LIVRE",
     chuva: 25,
     saturacao: 0.2,
     soloSaturado: false,
@@ -42,6 +46,9 @@ export function passo(s: SimState, dt: number) {
   else if (s.chuva > 0) s.saturacao = Math.min(1, s.saturacao + (s.chuva / 100) * SIM.SATURACAO_TAXA * dt);
   else s.saturacao = Math.max(0, s.saturacao - SIM.SECAGEM_TAXA * dt);
 
+  // RS 2024: the river keeps rising for days under persistent rain
+  if (s.cenario === "RS2024") s.rio = Math.min(1, s.rio + dt * 0.06);
+
   const alvo =
     TERRENO.NIVEL_RIO_NORMAL +
     (s.chuva / SIM.CHUVA_MAX) * SIM.RIO_POR_CHUVA +
@@ -50,7 +57,7 @@ export function passo(s: SimState, dt: number) {
   s.nivelAgua += Math.sign(diff) * Math.min(Math.abs(diff), SIM.RIO_VELOCIDADE * dt);
 
   // Critical threshold: saturated soil under heavy rain triggers the landslide on its own
-  if (!s.deslizando && s.deslizamento === 0 && s.saturacao >= SIM.SATURACAO_CRITICA && s.chuva >= SIM.CHUVA_CRITICA) {
+  if (s.cenario !== "RS2024" && !s.deslizando && s.deslizamento === 0 && s.saturacao >= SIM.SATURACAO_CRITICA && s.chuva >= SIM.CHUVA_CRITICA) {
     s.deslizando = true;
   }
   if (s.deslizando) {
@@ -100,4 +107,17 @@ export function nivelAlertaSim(s: SimState, atingidas: number): NivelAlerta | nu
   const base = nivelPorChuva(s.chuva);
   if (s.saturacao > 0.85 && base && base !== "EVACUACAO") return "EMERGENCIA";
   return base;
+}
+
+/** Applies a historical scenario preset on a fresh state. */
+export function aplicarCenario(s: SimState, c: Cenario) {
+  Object.assign(s, criarEstado(), { cenario: c });
+  if (c === "RS2024") {
+    s.chuva = 110;
+    s.saturacao = 0.7;
+  } else if (c === "BRUMADINHO") {
+    // Dam failure on a dry day: no rain, the tailings wave descends the valley
+    s.chuva = 0;
+    s.deslizando = true;
+  }
 }
