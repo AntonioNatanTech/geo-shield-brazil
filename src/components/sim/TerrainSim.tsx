@@ -22,9 +22,6 @@ import { avaliarCasa, contarStatus, STATUS_LABEL, type StatusRisco } from "@/sim
 import { NIVEL_LABEL } from "@/lib/rules";
 import type { NivelAlerta } from "@/lib/domain";
 import { cn } from "@/lib/utils";
-import { QRCodeSVG } from "qrcode.react";
-
-const SITE_URL = "https://geo-shield-brazil.lovable.app";
 
 const TOM_ALERTA: Record<NivelAlerta, "tech" | "warning" | "danger" | "solidDanger"> = {
   ATENCAO: "tech",
@@ -378,20 +375,6 @@ export default function TerrainSim() {
             <Button variant="heroOutline" size="sm" className="mt-4 w-full" onClick={reset}>
               <RotateCcw /> Reiniciar simulação
             </Button>
-          </section>
-          <section className="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-card">
-            <div className="shrink-0 rounded-md bg-white p-2">
-              <QRCodeSVG value={SITE_URL} size={96} aria-label="QR code do site GeoRisco Brasil" />
-            </div>
-            <div className="min-w-0 text-sm">
-              <p className="font-semibold">Acesse pelo celular</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Aponte a câmera para abrir o GeoRisco Brasil.
-              </p>
-              <p className="mt-1 truncate font-mono text-xs text-accent-foreground">
-                geo-shield-brazil.lovable.app
-              </p>
-            </div>
           </section>
         </aside>
       </div>
