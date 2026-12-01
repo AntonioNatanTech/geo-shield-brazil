@@ -22,6 +22,9 @@ import { avaliarCasa, contarStatus, STATUS_LABEL, type StatusRisco } from "@/sim
 import { NIVEL_LABEL } from "@/lib/rules";
 import type { NivelAlerta } from "@/lib/domain";
 import { cn } from "@/lib/utils";
+import { QRCodeSVG } from "qrcode.react";
+
+const SITE_URL = "https://geo-shield-brazil.lovable.app";
 
 const TOM_ALERTA: Record<NivelAlerta, "tech" | "warning" | "danger" | "solidDanger"> = {
   ATENCAO: "tech",
@@ -138,6 +141,15 @@ export default function TerrainSim() {
         <div className="rounded-xl border border-l-4 border-l-danger bg-card p-4 text-sm shadow-card">
           <p className="font-semibold">{info.titulo}</p>
           <p className="mt-1 text-muted-foreground">{info.detalhe}</p>
+          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {info.danos.map((d) => (
+              <div key={d.rotulo} className="rounded-lg bg-surface p-3">
+                <dt className="text-xs text-muted-foreground">{d.rotulo}</dt>
+                <dd className="tabular mt-0.5 text-lg font-bold text-danger">{d.valor}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-xs text-muted-foreground">Fonte: {info.fonte}</p>
         </div>
       )}
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
@@ -153,7 +165,7 @@ export default function TerrainSim() {
               onSelect={setSelecionada}
               onReady={() => setReady(true)}
               versao={versao}
-            cenario={cenario}
+              cenario={cenario}
             />
           </Canvas>
           {!ready && (
@@ -367,19 +379,43 @@ export default function TerrainSim() {
               <RotateCcw /> Reiniciar simulação
             </Button>
           </section>
+          <section className="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-card">
+            <div className="shrink-0 rounded-md bg-white p-2">
+              <QRCodeSVG value={SITE_URL} size={96} aria-label="QR code do site GeoRisco Brasil" />
+            </div>
+            <div className="min-w-0 text-sm">
+              <p className="font-semibold">Acesse pelo celular</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Aponte a câmera para abrir o GeoRisco Brasil.
+              </p>
+              <p className="mt-1 truncate font-mono text-xs text-accent-foreground">
+                geo-shield-brazil.lovable.app
+              </p>
+            </div>
+          </section>
         </aside>
       </div>
     </div>
   );
 }
 
-const CENARIOS: { id: Cenario; tag: string; titulo: string; resumo: string; detalhe: string }[] = [
+const CENARIOS: {
+  id: Cenario;
+  tag: string;
+  titulo: string;
+  resumo: string;
+  detalhe: string;
+  danos: { rotulo: string; valor: string }[];
+  fonte: string;
+}[] = [
   {
     id: "LIVRE",
     tag: "Modo livre",
     titulo: "Controle manual",
     resumo: "Ajuste chuva, solo e rio como quiser.",
     detalhe: "",
+    danos: [],
+    fonte: "",
   },
   {
     id: "RS2024",
@@ -388,6 +424,15 @@ const CENARIOS: { id: Cenario; tag: string; titulo: string; resumo: string; deta
     resumo: "Chuva persistente e rio subindo até a cheia máxima.",
     detalhe:
       "Reprodução didática da maior enchente da história do RS: chuvas contínuas elevaram rios como o Taquari e o Guaíba, inundando cidades inteiras (183 mortes e mais de 580 mil desalojados). Veja a água tomar a planície, as réguas dispararem e as pessoas fugirem para o ponto de encontro no alto do morro.",
+    danos: [
+      { rotulo: "Mortes", valor: "183" },
+      { rotulo: "Desaparecidos", valor: "27" },
+      { rotulo: "Desalojados", valor: "580 mil+" },
+      { rotulo: "Pessoas afetadas", valor: "2,4 mi" },
+      { rotulo: "Municípios atingidos", valor: "478" },
+      { rotulo: "Prejuízo estimado", valor: "R$ 88,9 bi" },
+    ],
+    fonte: "Defesa Civil do Rio Grande do Sul; Governo do Estado do RS (2024).",
   },
   {
     id: "BRUMADINHO",
@@ -396,5 +441,14 @@ const CENARIOS: { id: Cenario; tag: string; titulo: string; resumo: string; deta
     resumo: "Onda de lama de rejeitos descendo o vale em dia sem chuva.",
     detalhe:
       "Reprodução didática do rompimento da barragem B1 da Vale na Mina Córrego do Feijão: cerca de 12 milhões de m³ de rejeitos desceram o vale em minutos, sem chuva no momento, e 272 pessoas morreram. Veja a lama soterrar casas e quem não consegue chegar ao ponto seguro a tempo.",
+    danos: [
+      { rotulo: "Mortes", valor: "272" },
+      { rotulo: "Rejeitos liberados", valor: "12 mi m³" },
+      { rotulo: "Rio Paraopeba afetado", valor: "~300 km" },
+      { rotulo: "Municípios atingidos", valor: "26" },
+      { rotulo: "Tempo até a lama", valor: "minutos" },
+      { rotulo: "Acordo de reparação", valor: "R$ 37,7 bi" },
+    ],
+    fonte: "Governo de Minas Gerais; TJMG — Acordo de reparação Vale (2021).",
   },
 ];
